@@ -45,13 +45,11 @@ void loop() {
   }
   lastBtn = btn;
 
-  // 🎚️ POTENCIÓMETROS
   int potFreq = analogRead(potFreqPin);
   int potAmp = analogRead(potAmpPin);
 
   int velocidad = map(potFreq, 0, 4095, 1, 20);
 
-  // 🔥 amplitud (0–255)
   int amplitud = map(potAmp, 0, 4095, 0, 255);
 
   // 🔊 GENERACIÓN DE ONDAS
@@ -83,28 +81,27 @@ void loop() {
     dacWrite(dacPin, 0);
   }
 
-  // 📡 ADC (puedes dejarlo igual)
   int lecturaADC = analogRead(potFreqPin);
 
   // 🖥️ SERIAL
   Serial.print("Estado: ");
-  Serial.print(running ? "ON" : "OFF");
+  Serial.print(running ? 1 : 0);
 
-  Serial.print(" | Modo: ");
+  Serial.print(", Modo:");
   if (modo == 0) Serial.print("Triangular");
   else if (modo == 1) Serial.print("Cuadrada");
   else Serial.print("Seno");
 
-  Serial.print(" | Amp: ");
+  Serial.print(", Amp:");
   Serial.print(amplitud);
 
-  Serial.print(" | Vel: ");
+  Serial.print(", Vel:");
   Serial.print(velocidad);
 
-  Serial.print(" | DAC: ");
+  Serial.print(", DAC:");
   Serial.print(valorDAC);
 
-  Serial.print(" | ADC: ");
+  Serial.print(", ADC:");
   Serial.println(lecturaADC);
 
   delay(velocidad);
