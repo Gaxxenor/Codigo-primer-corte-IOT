@@ -1,0 +1,57 @@
+#include Arduino.h
+#include math.h
+
+const int DAC_PIN = 25;      DAC1
+const int POT_PIN = 34;      ADC
+
+ Ajusta esto para definir la frecuencia fija
+ sampleRate = 1,000,000  SAMPLE_US  (samplesseg)
+ freq ≈ sampleRate  TABLE_SIZE
+const int TABLE_SIZE = 256;
+const int SAMPLE_US  = 50;    50 us - sampleRate ~ 20 kHz - freq ~ 78.1 Hz
+
+uint8_t sinTable[TABLE_SIZE];
+
+void setup() {
+  Serial.begin(115200);
+
+   ADC config
+  analogReadResolution(12);
+  analogSetAttenuation(ADC_11db);
+
+   Crear tabla seno 0..255 (centrada en 128)
+  for (int i = 0; i  TABLE_SIZE; i++) {
+    float angle = 2.0f  PI  (float)i  (float)TABLE_SIZE;
+    float s = sinf(angle);                     -1..1
+    int val = (int)lroundf(128.0f + 127.0f  s);  1..255 aprox
+    sinTable[i] = (uint8_t)constrain(val, 0, 255);
+  }
+}
+
+void loop() {
+   Leer pot (0..4095)
+  int raw = analogRead(POT_PIN);
+
+   Mapear a amplitud (0..127). 127 = casi máximo sin saturar
+  int amp = map(raw, 0, 4095, 0, 127);
+
+   Generar seno con amplitud controlada, frecuencia fija
+  for (int i = 0; i  TABLE_SIZE; i++) {
+    int centered = (int)sinTable[i] - 128;      -127..127
+    int out = 128 + (centered  amp)  127;     escala amplitud
+    out = constrain(out, 0, 255);
+
+    dacWrite(DAC_PIN, out);
+    delayMicroseconds(SAMPLE_US);
+  }
+
+   (Opcional) imprimir amplitud de vez en cuando
+  static uint32_t t0 = 0;
+  if (millis() - t0  500) {
+    t0 = millis();
+    Serial.print(POT=);
+    Serial.print(raw);
+    Serial.print(  AMP=);
+    Serial.println(amp);
+  }
+}

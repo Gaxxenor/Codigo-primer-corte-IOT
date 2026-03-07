@@ -1,0 +1,20 @@
+#include <Arduino.h>
+
+const int ADC_PIN = 34;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  analogReadResolution(12);
+  analogSetAttenuation(ADC_11db);
+}
+
+void loop() {
+
+  int valor = analogRead(ADC_PIN);
+
+  Serial.println(valor);
+
+  delay(1);
+}
